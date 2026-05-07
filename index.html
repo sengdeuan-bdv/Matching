@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ລະບົບ Match ຂໍ້ມູນ ແລະ ດຶງລະຫັດ Excel</title>
+    <!-- Tailwind CSS ສຳລັບການຕົກແຕ່ງ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (XLSX) ສຳລັບການອ່ານ ແລະ ຂຽນ Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts ພາສາລາວ -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .hidden { display: none !important; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-12">
+
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- Header -->
+        <div class="mb-8 text-center bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-500">
+            <h1 class="text-3xl font-bold text-blue-700 mb-2">ລະບົບ Match ຊື່ບ້ານ & ດຶງຂໍ້ມູນ Excel</h1>
+            <p class="text-gray-600">ລະບົບຈະທຽບ ແຂວງ-ເມືອງ ໃຫ້ກົງກັນແທ້ 100% ແລະ ຈັບຄູ່ "ຊື່ບ້ານ" ທີ່ໃກ້ຄຽງກັນທີ່ສຸດ ເພື່ອດຶງຄ່າຈາກອີກໄຟລ໌ມາໃສ່.</p>
+        </div>
+
+        <!-- Step 1: Upload Files -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 step-card border border-gray-100" id="step1">
+            <div class="flex items-center mb-4 border-b pb-2">
+                <div class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">1</div>
+                <h2 class="text-xl font-bold text-gray-800">ອັບໂຫຼດໄຟລ໌ Excel ທັງສອງ</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- File 1 (Target) -->
+                <div class="border-2 border-dashed border-blue-300 bg-blue-50/30 rounded-xl p-6 text-center hover:border-blue-500 transition-colors relative">
+                    <h3 class="font-semibold text-lg text-blue-800 mb-1">📁 ໄຟລ໌ຫຼັກ (Target)</h3>
+                    <p class="text-sm text-gray-500 mb-4">ໄຟລ໌ທີ່ຕ້ອງການເພີ່ມຂໍ້ມູນໃໝ່ເຂົ້າໄປ</p>
+                    <input type="file" id="file1Input" accept=".xlsx, .xls, .csv" class="block w-full text-sm text-gray-500
+                      file:mr-4 file:py-2.5 file:px-4
+                      file:rounded-lg file:border-0
+                      file:text-sm file:font-semibold
+                      file:bg-blue-100 file:text-blue-700
+                      hover:file:bg-blue-200 cursor-pointer transition-all
+                    "/>
+                    <div id="file1Status" class="mt-3 text-sm font-medium text-green-600 hidden bg-green-50 p-2 rounded-md">
+                        ✓ ໂຫຼດຂໍ້ມູນສຳເລັດ (<span id="file1Rows">0</span> ແຖວ)
+                    </div>
+                </div>
+
+                <!-- File 2 (Source) -->
+                <div class="border-2 border-dashed border-green-300 bg-green-50/30 rounded-xl p-6 text-center hover:border-green-500 transition-colors relative">
+                    <h3 class="font-semibold text-lg text-green-800 mb-1">🗃️ ໄຟລ໌ຕົ້ນທາງ (Source)</h3>
+                    <p class="text-sm text-gray-500 mb-4">ໄຟລ໌ຖານຂໍ້ມູນທີ່ມີລະຫັດ ຫຼື ຂໍ້ມູນທີ່ຕ້ອງການ</p>
+                    <input type="file" id="file2Input" accept=".xlsx, .xls, .csv" class="block w-full text-sm text-gray-500
+                      file:mr-4 file:py-2.5 file:px-4
+                      file:rounded-lg file:border-0
+                      file:text-sm file:font-semibold
+                      file:bg-green-100 file:text-green-700
+                      hover:file:bg-green-200 cursor-pointer transition-all
+                    "/>
+                    <div id="file2Status" class="mt-3 text-sm font-medium text-green-600 hidden bg-green-50 p-2 rounded-md">
+                        ✓ ໂຫຼດຂໍ້ມູນສຳເລັດ (<span id="file2Rows">0</span> ແຖວ)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Mapping Columns -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 step-card hidden border border-gray-100" id="step2">
+            <div class="flex items-center mb-4 border-b pb-2">
+                <div class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">2</div>
+                <h2 class="text-xl font-bold text-gray-800">ຈັບຄູ່ຖັນຂໍ້ມູນ (Column Mapping)</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- File 1 Columns -->
+                <div class="bg-blue-50/50 p-5 rounded-xl border border-blue-100 shadow-inner h-full">
+                    <h3 class="font-semibold text-blue-800 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        ເລືອກຖັນໃນໄຟລ໌ຫຼັກ
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ແຂວງ (ຕ້ອງກົງກັນແທ້)</label>
+                            <select id="f1Prov" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2.5 border outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ເມືອງ (ຕ້ອງກົງກັນແທ້)</label>
+                            <select id="f1Dist" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2.5 border outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ຊື່ບ້ານ (ທຽບຄຳຄ້າຍຄື)</label>
+                            <select id="f1Vill" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2.5 border outline-none"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File 2 Columns -->
+                <div class="bg-green-50/50 p-5 rounded-xl border border-green-100 shadow-inner">
+                    <h3 class="font-semibold text-green-800 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+                        ເລືອກຖັນໃນໄຟລ໌ຕົ້ນທາງ
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ແຂວງ</label>
+                                <select id="f2Prov" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 p-2.5 border outline-none"></select>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ເມືອງ</label>
+                                <select id="f2Dist" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 p-2.5 border outline-none"></select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ຖັນ ຊື່ບ້ານ</label>
+                            <select id="f2Vill" class="block w-full rounded-lg border-gray-300 bg-white shadow-sm focus:border-green-500 focus:ring-green-500 p-2.5 border outline-none"></select>
+                        </div>
+                        
+                        <!-- Drag and Drop Target Columns Selection -->
+                        <div class="mt-4 pt-4 border-t border-green-200">
+                            <label class="block text-sm font-bold text-green-900 mb-1">🎯 ເລືອກຖັນທີ່ຕ້ອງການດຶງມາ</label>
+                            <p class="text-xs text-gray-500 mb-3">ຄລິກໃສ່ຊື່ຖັນ ຫຼື ລາກໄປວາງໃນກ່ອງເບື້ອງຂວາມື</p>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Available Columns Container -->
+                                <div class="bg-white border border-gray-300 rounded-lg p-2 h-48 overflow-y-auto relative" id="availableCols" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <!-- Populated by JS -->
+                                </div>
+                                
+                                <!-- Selected Columns Container -->
+                                <div class="bg-green-50 border-2 border-dashed border-green-400 rounded-lg p-2 h-48 overflow-y-auto relative" id="selectedCols" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings & Process Action -->
+            <div class="mt-8 bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="w-full md:w-1/2">
+                    <label class="flex justify-between text-sm font-medium text-gray-700 mb-2">
+                        <span>ຄວາມຄ້າຍຄືກັນຂອງຊື່ບ້ານ (Threshold):</span>
+                        <span id="thresholdVal" class="font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded">75%</span>
+                    </label>
+                    <input type="range" id="threshold" min="0" max="100" value="75" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                    <p class="text-xs text-gray-500 mt-2">ຖ້າຊື່ບ້ານຄ້າຍຄືກັນຕ່ຳກວ່າຄ່ານີ້ ລະບົບຈະຖືວ່າບໍ່ພົບຂໍ້ມູນ (ປ້ອງກັນການດຶງຜິດບ້ານ).</p>
+                </div>
+                
+                <button id="processBtn" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg transition-all transform hover:scale-105 flex items-center justify-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>ເລີ່ມການ Match ຂໍ້ມູນ</span>
+                </button>
+            </div>
+            
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="hidden mt-6 text-center">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-2"></div>
+                <p class="text-blue-600 font-medium">ກຳລັງປະມວນຜົນ... ກະລຸນາລໍຖ້າບຶດໜຶ່ງ</p>
+            </div>
+        </div>
+
+        <!-- Step 3: Results -->
+        <div class="bg-white rounded-xl shadow-md p-6 step-card hidden border border-green-200" id="step3">
+            <div class="flex flex-col sm:flex-row items-center justify-between mb-4 border-b pb-4">
+                <div class="flex items-center">
+                    <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">3</div>
+                    <h2 class="text-xl font-bold text-gray-800">ສຳເລັດແລ້ວ!</h2>
+                </div>
+                <button id="downloadBtn" class="mt-4 sm:mt-0 bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 px-6 rounded-lg shadow transition-colors flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    ດາວໂຫຼດ Excel ໃໝ່
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+                <div class="bg-gray-50 p-4 rounded-lg border">
+                    <p class="text-sm text-gray-500 mb-1">ຈຳນວນທັງໝົດ</p>
+                    <p class="text-2xl font-bold text-gray-800" id="statTotal">0</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                    <p class="text-sm text-green-600 mb-1">Match ສຳເລັດ</p>
+                    <p class="text-2xl font-bold text-green-700" id="statMatch">0</p>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                    <p class="text-sm text-red-500 mb-1">ບໍ່ພົບຂໍ້ມູນ</p>
+                    <p class="text-2xl font-bold text-red-600" id="statFail">0</p>
+                </div>
+            </div>
+
+            <h3 class="font-semibold text-gray-700 mb-2">ຕົວຢ່າງຂໍ້ມູນທີ່ Match ໄດ້ (5 ແຖວທຳອິດ):</h3>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                    <thead class="bg-gray-50" id="previewHead">
+                        <!-- Generates dynamically -->
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="previewBody">
+                        <!-- Generates dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <button id="resetBtn" class="text-gray-500 hover:text-blue-600 font-medium underline transition-colors text-sm">
+                    ເລີ່ມຕົ້ນໃໝ່
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Data variables
+        let data1 = []; // Target data
+        let data2 = []; // Source data
+        let headers1 = [];
+        let headers2 = [];
+        let resultData = [];
+
+        // DOM Elements
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        
+        const file1Input = document.getElementById('file1Input');
+        const file2Input = document.getElementById('file2Input');
+        
+        const thresholdInput = document.getElementById('threshold');
+        const thresholdVal = document.getElementById('thresholdVal');
+        
+        // --- Drag and Drop Logic ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.currentTarget.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            if (!draggedElement) return;
+
+            // Find correct target container (availableCols or selectedCols)
+            let targetContainer = ev.target;
+            while (targetContainer && targetContainer.id !== 'availableCols' && targetContainer.id !== 'selectedCols') {
+                targetContainer = targetContainer.parentNode;
+            }
+
+            if (targetContainer) {
+                targetContainer.appendChild(draggedElement);
+                updateItemStyle(draggedElement, targetContainer.id);
+            }
+        }
+
+        function toggleColumn(ev) {
+            const item = ev.currentTarget;
+            const availableDiv = document.getElementById('availableCols');
+            const selectedDiv = document.getElementById('selectedCols');
+
+            if (item.parentNode === availableDiv) {
+                selectedDiv.appendChild(item);
+                updateItemStyle(item, 'selectedCols');
+            } else {
+                availableDiv.appendChild(item);
+                updateItemStyle(item, 'availableCols');
+            }
+        }
+
+        function updateItemStyle(item, containerId) {
+            if (containerId === 'selectedCols') {
+                // Style for Selected Item
+                item.className = 'p-2 mb-2 bg-green-100 border border-green-300 rounded cursor-pointer text-sm text-green-800 hover:bg-green-200 transition-colors shadow-sm flex items-center justify-between group';
+                item.querySelector('svg').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                item.querySelector('svg').classList.replace('text-gray-400', 'text-red-400');
+                item.querySelector('svg').classList.replace('group-hover:text-blue-500', 'group-hover:text-red-600');
+            } else {
+                // Style for Available Item
+                item.className = 'p-2 mb-2 bg-white border border-gray-300 rounded cursor-pointer text-sm text-gray-700 hover:bg-blue-50 transition-colors shadow-sm flex items-center justify-between group';
+                item.querySelector('svg').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>';
+                item.querySelector('svg').classList.replace('text-red-400', 'text-gray-400');
+                item.querySelector('svg').classList.replace('group-hover:text-red-600', 'group-hover:text-blue-500');
+            }
+        }
+
+        function populateDragDrop(headers) {
+            const availableDiv = document.getElementById('availableCols');
+            const selectedDiv = document.getElementById('selectedCols');
+
+            // Set Headers inside containers
+            availableDiv.innerHTML = '<div class="text-xs text-gray-500 mb-2 text-center border-b pb-1 sticky top-0 bg-white z-10">ຖັນທີ່ມີທັງໝົດ</div>';
+            selectedDiv.innerHTML = '<div class="text-xs text-green-700 font-bold mb-2 text-center border-b border-green-200 pb-1 sticky top-0 bg-green-50 z-10">📥 ລາກມາວາງບ່ອນນີ້</div>';
+
+            // Create items
+            headers.forEach((header, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-2 mb-2 bg-white border border-gray-300 rounded cursor-pointer text-sm text-gray-700 hover:bg-blue-50 transition-colors shadow-sm flex items-center justify-between group';
+                item.draggable = true;
+                item.id = 'col_' + index;
+                item.dataset.value = header;
+
+                item.innerHTML = `
+                    <span class="truncate pr-2">${header}</span>
+                    <svg class="w-4 h-4 flex-shrink-0 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                `;
+
+                item.ondragstart = drag;
+                item.onclick = toggleColumn;
+                availableDiv.appendChild(item);
+            });
+        }
+
+
+        // Helper: Read Excel File
+        function readExcel(file, callback) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" }); // defval keeps empty cells
+                callback(jsonData);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Helper: Populate Select Dropdowns
+        function populateSelect(selectElement, headers, defaultIndex = 0) {
+            selectElement.innerHTML = '';
+            headers.forEach((header, index) => {
+                const option = document.createElement('option');
+                option.value = header;
+                option.textContent = header;
+                if (index === defaultIndex) option.selected = true;
+                selectElement.appendChild(option);
+            });
+        }
+
+        // Check if both files are loaded to show Step 2
+        function checkFilesLoaded() {
+            if (data1.length > 0 && data2.length > 0) {
+                step2.classList.remove('hidden');
+                
+                // Extract headers
+                headers1 = Object.keys(data1[0] || {});
+                headers2 = Object.keys(data2[0] || {});
+
+                // Populate mappings
+                populateSelect(document.getElementById('f1Prov'), headers1, 0);
+                populateSelect(document.getElementById('f1Dist'), headers1, 1);
+                populateSelect(document.getElementById('f1Vill'), headers1, 2);
+
+                populateSelect(document.getElementById('f2Prov'), headers2, 0);
+                populateSelect(document.getElementById('f2Dist'), headers2, 1);
+                populateSelect(document.getElementById('f2Vill'), headers2, 2);
+                
+                // Populate Drag and Drop interface for columns to pull
+                populateDragDrop(headers2);
+                
+                step2.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // File Input Listeners
+        file1Input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            readExcel(file, (data) => {
+                data1 = data;
+                document.getElementById('file1Status').classList.remove('hidden');
+                document.getElementById('file1Rows').textContent = data.length.toLocaleString();
+                checkFilesLoaded();
+            });
+        });
+
+        file2Input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            readExcel(file, (data) => {
+                data2 = data;
+                document.getElementById('file2Status').classList.remove('hidden');
+                document.getElementById('file2Rows').textContent = data.length.toLocaleString();
+                checkFilesLoaded();
+            });
+        });
+
+        // Threshold Slider Listener
+        thresholdInput.addEventListener('input', (e) => {
+            thresholdVal.textContent = e.target.value + '%';
+        });
+
+        // Normalization function (remove spaces, convert to lowercase)
+        function normalizeString(str) {
+            if (!str) return "";
+            return String(str).replace(/\s+/g, '').toLowerCase().trim();
+        }
+
+        // Levenshtein Distance for String Similarity
+        function levenshteinDistance(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+            
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1, // substitution
+                            Math.min(matrix[i][j - 1] + 1, // insertion
+                            matrix[i - 1][j] + 1) // deletion
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        // Calculate Similarity Percentage
+        function calculateSimilarity(str1, str2) {
+            const s1 = normalizeString(str1);
+            const s2 = normalizeString(str2);
+            
+            if (s1 === s2) return 100;
+            if (s1.length === 0 || s2.length === 0) return 0;
+            
+            const longer = s1.length > s2.length ? s1 : s2;
+            const shorter = s1.length > s2.length ? s2 : s1;
+            const longerLength = longer.length;
+            
+            const dist = levenshteinDistance(longer, shorter);
+            return ((longerLength - dist) / longerLength) * 100;
+        }
+
+        // Process Button Logic
+        document.getElementById('processBtn').addEventListener('click', () => {
+            
+            // Get mappings
+            const f1Prov = document.getElementById('f1Prov').value;
+            const f1Dist = document.getElementById('f1Dist').value;
+            const f1Vill = document.getElementById('f1Vill').value;
+            
+            const f2Prov = document.getElementById('f2Prov').value;
+            const f2Dist = document.getElementById('f2Dist').value;
+            const f2Vill = document.getElementById('f2Vill').value;
+            
+            // Get selected columns to pull from Drag & Drop area
+            const selectedDiv = document.getElementById('selectedCols');
+            const targetCols = Array.from(selectedDiv.querySelectorAll('div[draggable]')).map(el => el.dataset.value);
+            
+            if (targetCols.length === 0) {
+                alert('ກະລຸນາເລືອກຢ່າງໜ້ອຍໜຶ່ງຖັນທີ່ຕ້ອງການດຶງຂໍ້ມູນມາ (ລາກໃສ່ກ່ອງຂວາມື)');
+                return;
+            }
+
+            const threshold = parseInt(document.getElementById('threshold').value);
+
+            // UI feedback
+            document.getElementById('processBtn').classList.add('hidden');
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+
+            // Timeout to allow UI to update before heavy processing
+            setTimeout(() => {
+                let matchCount = 0;
+                let failCount = 0;
+                resultData = [];
+
+                // Optimize: Pre-group data2 by normalized Province + District
+                const data2Grouped = {};
+                for (let i = 0; i < data2.length; i++) {
+                    const row = data2[i];
+                    const p = normalizeString(row[f2Prov]);
+                    const d = normalizeString(row[f2Dist]);
+                    const key = p + "_" + d;
+                    
+                    if (!data2Grouped[key]) data2Grouped[key] = [];
+                    data2Grouped[key].push(row);
+                }
+
+                // Loop through Target Data (File 1)
+                for (let i = 0; i < data1.length; i++) {
+                    const row1 = { ...data1[i] }; // Clone row
+                    
+                    const p1 = normalizeString(row1[f1Prov]);
+                    const d1 = normalizeString(row1[f1Dist]);
+                    const v1 = row1[f1Vill];
+                    
+                    const groupKey = p1 + "_" + d1;
+                    const possibleMatches = data2Grouped[groupKey];
+                    
+                    let bestMatch = null;
+                    let highestScore = -1;
+
+                    // If Exact Province & District found in File 2
+                    if (possibleMatches && possibleMatches.length > 0) {
+                        // Find the best fuzzy match for Village
+                        for (let j = 0; j < possibleMatches.length; j++) {
+                            const row2 = possibleMatches[j];
+                            const v2 = row2[f2Vill];
+                            
+                            const score = calculateSimilarity(v1, v2);
+                            
+                            if (score > highestScore) {
+                                highestScore = score;
+                                bestMatch = row2;
+                            }
+                            
+                            if (score === 100) break; // Perfect match, stop searching
+                        }
+                    }
+
+                    // Append results based on threshold
+                    if (bestMatch && highestScore >= threshold) {
+                        // Append requested columns
+                        targetCols.forEach(col => {
+                            // Add distinguishing prefix if column name already exists in target
+                            let newColName = col;
+                            if(row1.hasOwnProperty(col)) {
+                                newColName = "[ດຶງມາ] " + col;
+                            }
+                            row1[newColName] = bestMatch[col];
+                        });
+                        
+                        // Metadata for user review
+                        row1['ລະບົບ_ຊື່ບ້ານທີ່ພົບ'] = bestMatch[f2Vill];
+                        row1['ລະບົບ_ຄວາມຄ້າຍຄື(%)'] = highestScore.toFixed(2) + '%';
+                        
+                        matchCount++;
+                    } else {
+                        // Fill empty for unfound
+                        targetCols.forEach(col => {
+                            let newColName = col;
+                            if(row1.hasOwnProperty(col)) newColName = "[ດຶງມາ] " + col;
+                            row1[newColName] = "ບໍ່ພົບຂໍ້ມູນ";
+                        });
+                        row1['ລະບົບ_ຊື່ບ້ານທີ່ພົບ'] = "ບໍ່ພົບຂໍ້ມູນ";
+                        row1['ລະບົບ_ຄວາມຄ້າຍຄື(%)'] = "0%";
+                        failCount++;
+                    }
+                    
+                    resultData.push(row1);
+                }
+
+                // Update UI Step 3
+                document.getElementById('statTotal').textContent = data1.length.toLocaleString();
+                document.getElementById('statMatch').textContent = matchCount.toLocaleString();
+                document.getElementById('statFail').textContent = failCount.toLocaleString();
+                
+                renderPreview(resultData);
+
+                // Hide loading, show results
+                document.getElementById('loadingIndicator').classList.add('hidden');
+                document.getElementById('processBtn').classList.remove('hidden');
+                
+                step3.classList.remove('hidden');
+                step3.scrollIntoView({ behavior: 'smooth' });
+
+            }, 100); // end setTimeout
+        });
+
+        // Render Preview Table
+        function renderPreview(data) {
+            if (!data || data.length === 0) return;
+            
+            const head = document.getElementById('previewHead');
+            const body = document.getElementById('previewBody');
+            
+            head.innerHTML = '';
+            body.innerHTML = '';
+            
+            // Create headers (use keys from first object)
+            const keys = Object.keys(data[0]);
+            const trHead = document.createElement('tr');
+            keys.forEach(key => {
+                const th = document.createElement('th');
+                th.className = "px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap";
+                
+                // Highlight system generated columns
+                if(key.includes('ລະບົບ_') || key.includes('[ດຶງມາ]')) {
+                    th.classList.add('text-green-700', 'bg-green-100/50');
+                }
+                
+                th.textContent = key;
+                trHead.appendChild(th);
+            });
+            head.appendChild(trHead);
+            
+            // Create rows (max 5)
+            const maxRows = Math.min(5, data.length);
+            for (let i = 0; i < maxRows; i++) {
+                const tr = document.createElement('tr');
+                tr.className = i % 2 === 0 ? "bg-white" : "bg-gray-50";
+                
+                keys.forEach(key => {
+                    const td = document.createElement('td');
+                    td.className = "px-4 py-3 text-sm text-gray-700 whitespace-nowrap";
+                    
+                    // Style unfound vs found
+                    let val = data[i][key];
+                    if (val === "ບໍ່ພົບຂໍ້ມູນ") {
+                        td.classList.add('text-red-500', 'font-medium');
+                    } else if (key.includes('ລະບົບ_ຄວາມຄ້າຍຄື(%)') && parseFloat(val) > 0) {
+                        td.classList.add('text-green-600', 'font-bold');
+                    }
+                    
+                    td.textContent = val !== undefined && val !== null ? val : '';
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            }
+        }
+
+        // Download logic
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (resultData.length === 0) return;
+            
+            // Create workbook
+            const worksheet = XLSX.utils.json_to_sheet(resultData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Matched_Data");
+            
+            // Generate file
+            XLSX.writeFile(workbook, "Matched_Result.xlsx");
+        });
+
+        // Reset logic
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            window.location.reload();
+        });
+
+    </script>
+</body>
+</html>
